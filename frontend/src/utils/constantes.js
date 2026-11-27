@@ -1,0 +1,1 @@
+export const VILLES = ['Agadir', 'Casablanca', 'Rabat', 'Marrakech', 'Fès', 'Tanger'];

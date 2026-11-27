@@ -77,7 +77,7 @@ export default function DetailAnnonce() {
 
   return (
     <div className="detail">
-      <Link to="/" className="retour">← Retour aux annonces</Link>
+      <Link to="/annonces" className="retour">← Retour aux annonces</Link>
 
       <div className="detail-haut">
         <div className="detail-image">
