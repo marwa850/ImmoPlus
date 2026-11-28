@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { User, Mail, Phone, Lock, ShieldCheck } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/useAuth';
 
@@ -16,6 +17,9 @@ export default function Profil() {
   const [retour1, setRetour1] = useState({ type: '', texte: '' });
   const [retour2, setRetour2] = useState({ type: '', texte: '' });
 
+  const changerForm = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const changerMdp = (e) => setMdp({ ...mdp, [e.target.name]: e.target.value });
+
   const enregistrer = async (e) => {
     e.preventDefault();
     try {
@@ -27,7 +31,7 @@ export default function Profil() {
     }
   };
 
-  const changerMdp = async (e) => {
+  const modifierMdp = async (e) => {
     e.preventDefault();
     try {
       await api.put('/profil/mot-de-passe', mdp);
@@ -40,25 +44,35 @@ export default function Profil() {
 
   return (
     <div className="admin">
-      <h1>Mon profil</h1>
+      <div className="compte-entete">
+        <span className="avatar-grand">{user.prenom[0]}{user.nom[0]}</span>
+        <div>
+          <h1>{user.prenom} {user.nom}</h1>
+          <p>{user.email}</p>
+          <span className="role-badge">{user.role.nom}</span>
+        </div>
+      </div>
+
       <div className="actions-client">
         <form className="bloc form-client" onSubmit={enregistrer}>
-          <h2>Mes informations</h2>
+          <h2><User size={20} /> Mes informations</h2>
           {retour1.texte && <p className={retour1.type}>{retour1.texte}</p>}
-          <input placeholder="Prénom" value={form.prenom} onChange={(e) => setForm({ ...form, prenom: e.target.value })} required />
-          <input placeholder="Nom" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} required />
-          <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          <input placeholder="Téléphone" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} />
-          <button className="btn" type="submit">Enregistrer</button>
+          <div className="ligne">
+            <div className="champ-icone"><User size={18} /><input name="prenom" placeholder="Prénom" value={form.prenom} onChange={changerForm} required /></div>
+            <div className="champ-icone"><User size={18} /><input name="nom" placeholder="Nom" value={form.nom} onChange={changerForm} required /></div>
+          </div>
+          <div className="champ-icone"><Mail size={18} /><input name="email" type="email" placeholder="Email" value={form.email} onChange={changerForm} required /></div>
+          <div className="champ-icone"><Phone size={18} /><input name="telephone" placeholder="Téléphone" value={form.telephone} onChange={changerForm} /></div>
+          <button className="btn" type="submit" style={{ justifyContent: 'center' }}>Enregistrer</button>
         </form>
 
-        <form className="bloc form-client" onSubmit={changerMdp}>
-          <h2>Changer le mot de passe</h2>
+        <form className="bloc form-client" onSubmit={modifierMdp}>
+          <h2><ShieldCheck size={20} /> Sécurité</h2>
           {retour2.texte && <p className={retour2.type}>{retour2.texte}</p>}
-          <input type="password" placeholder="Ancien mot de passe" value={mdp.ancien} onChange={(e) => setMdp({ ...mdp, ancien: e.target.value })} required />
-          <input type="password" placeholder="Nouveau mot de passe (6 min)" value={mdp.mot_de_passe} onChange={(e) => setMdp({ ...mdp, mot_de_passe: e.target.value })} required />
-          <input type="password" placeholder="Confirmer" value={mdp.mot_de_passe_confirmation} onChange={(e) => setMdp({ ...mdp, mot_de_passe_confirmation: e.target.value })} required />
-          <button className="btn" type="submit">Modifier</button>
+          <div className="champ-icone"><Lock size={18} /><input type="password" name="ancien" placeholder="Ancien mot de passe" value={mdp.ancien} onChange={changerMdp} required /></div>
+          <div className="champ-icone"><Lock size={18} /><input type="password" name="mot_de_passe" placeholder="Nouveau mot de passe (6 min)" value={mdp.mot_de_passe} onChange={changerMdp} required /></div>
+          <div className="champ-icone"><Lock size={18} /><input type="password" name="mot_de_passe_confirmation" placeholder="Confirmer" value={mdp.mot_de_passe_confirmation} onChange={changerMdp} required /></div>
+          <button className="btn" type="submit" style={{ justifyContent: 'center' }}>Changer le mot de passe</button>
         </form>
       </div>
     </div>

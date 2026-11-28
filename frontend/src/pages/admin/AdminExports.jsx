@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileSpreadsheet, FileText, CalendarRange, Download } from 'lucide-react';
 import api from '../../services/api';
 
 export default function AdminExports() {
@@ -17,42 +18,52 @@ export default function AdminExports() {
       lien.click();
       URL.revokeObjectURL(lien.href);
     } catch {
-      setErreur("Le téléchargement a échoué.");
+      setErreur('Le téléchargement a échoué.');
     }
   };
 
   return (
     <div className="admin">
-      <h1>Exports</h1>
+      <div className="page-titre">
+        <div><h1>Exports</h1><p>Téléchargez vos données en Excel ou en PDF.</p></div>
+      </div>
       {erreur && <p className="erreur">{erreur}</p>}
 
-      <div className="actions-client">
-        <div className="bloc">
-          <h2>📊 Excel</h2>
-          <p>Liste complète des annonces ou des offres.</p>
-          <div className="actions">
-            <button className="btn" onClick={() => telecharger('/admin/export/annonces', 'annonces.xlsx')}>Annonces (.xlsx)</button>
-            <button className="btn" onClick={() => telecharger('/admin/export/offres', 'offres.xlsx')}>Offres (.xlsx)</button>
-          </div>
+      <div className="cartes-stats" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+        <div className="bloc carte-export vert">
+          <span className="gros-icone"><FileSpreadsheet size={28} /></span>
+          <h2>Annonces (Excel)</h2>
+          <p>Liste complète des annonces avec prix, ville et statut.</p>
+          <button className="btn" onClick={() => telecharger('/admin/export/annonces', 'annonces.xlsx')}><Download size={16} /> Télécharger .xlsx</button>
         </div>
 
-        <div className="bloc">
-          <h2>📄 PDF : statistiques</h2>
+        <div className="bloc carte-export vert">
+          <span className="gros-icone"><FileSpreadsheet size={28} /></span>
+          <h2>Offres (Excel)</h2>
+          <p>Toutes les offres reçues avec le client et le montant.</p>
+          <button className="btn" onClick={() => telecharger('/admin/export/offres', 'offres.xlsx')}><Download size={16} /> Télécharger .xlsx</button>
+        </div>
+
+        <div className="bloc carte-export rouge">
+          <span className="gros-icone"><FileText size={28} /></span>
+          <h2>Statistiques (PDF)</h2>
           <p>Chiffres clés, totaux et évolution mensuelle.</p>
-          <button className="btn" onClick={() => telecharger('/admin/export/stats', 'rapport-statistiques.pdf')}>Rapport (.pdf)</button>
+          <button className="btn" onClick={() => telecharger('/admin/export/stats', 'rapport-statistiques.pdf')}><Download size={16} /> Télécharger .pdf</button>
         </div>
       </div>
 
-      <div className="bloc" style={{ marginTop: 20 }}>
-        <h2>📄 PDF : planning des visites</h2>
-        <div className="filtres" style={{ border: 'none', padding: 0 }}>
+      <div className="bloc carte-export rouge">
+        <span className="gros-icone"><CalendarRange size={28} /></span>
+        <h2>Planning des visites (PDF)</h2>
+        <p>Choisissez un jour ou une semaine.</p>
+        <div className="filtres" style={{ boxShadow: 'none', padding: 0, marginBottom: 0 }}>
           <select value={mode} onChange={(e) => setMode(e.target.value)}>
             <option value="jour">Par jour</option>
             <option value="semaine">Par semaine</option>
           </select>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <button className="btn" onClick={() => telecharger('/admin/export/visites', 'planning-visites.pdf', { mode, date })}>
-            Télécharger le planning
+            <Download size={16} /> Télécharger le planning
           </button>
         </div>
       </div>

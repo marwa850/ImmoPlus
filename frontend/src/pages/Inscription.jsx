@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { User, Mail, Phone, Lock } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 
 export default function Inscription() {
@@ -11,7 +12,6 @@ export default function Inscription() {
   });
   const [erreur, setErreur] = useState('');
 
-  // Met à jour le champ modifié
   const changer = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const envoyer = async (e) => {
@@ -21,26 +21,32 @@ export default function Inscription() {
       await register(form);
       navigate('/');
     } catch (err) {
-      // Laravel renvoie les erreurs de validation dans err.response.data.errors
       const erreurs = err.response?.data?.errors;
       setErreur(erreurs ? Object.values(erreurs).flat().join(' ') : "Erreur d'inscription");
     }
   };
 
   return (
-    <form className="formulaire" onSubmit={envoyer}>
-      <h1>Inscription</h1>
-      {erreur && <p className="erreur">{erreur}</p>}
-      <input name="nom" placeholder="Nom" value={form.nom} onChange={changer} required />
-      <input name="prenom" placeholder="Prénom" value={form.prenom} onChange={changer} required />
-      <input name="email" type="email" placeholder="Email" value={form.email} onChange={changer} required />
-      <input name="telephone" placeholder="Téléphone" value={form.telephone} onChange={changer} />
-      <input name="mot_de_passe" type="password" placeholder="Mot de passe (6 caractères min)"
-        value={form.mot_de_passe} onChange={changer} required />
-      <input name="mot_de_passe_confirmation" type="password" placeholder="Confirmer le mot de passe"
-        value={form.mot_de_passe_confirmation} onChange={changer} required />
-      <button type="submit">Créer mon compte</button>
-      <p>Déjà inscrit ? <Link to="/connexion">Se connecter</Link></p>
-    </form>
+    <div className="auth">
+      <div className="auth-image">
+        <h2>Rejoignez ImmoPlus</h2>
+        <p>Sauvegardez vos favoris, demandez des visites et envoyez vos offres.</p>
+      </div>
+
+      <form className="formulaire" onSubmit={envoyer}>
+        <h1>Créer un compte</h1>
+        {erreur && <p className="erreur">{erreur}</p>}
+        <div className="ligne">
+          <div className="champ-icone"><User size={18} /><input name="prenom" placeholder="Prénom" value={form.prenom} onChange={changer} required /></div>
+          <div className="champ-icone"><User size={18} /><input name="nom" placeholder="Nom" value={form.nom} onChange={changer} required /></div>
+        </div>
+        <div className="champ-icone"><Mail size={18} /><input name="email" type="email" placeholder="Email" value={form.email} onChange={changer} required /></div>
+        <div className="champ-icone"><Phone size={18} /><input name="telephone" placeholder="Téléphone" value={form.telephone} onChange={changer} /></div>
+        <div className="champ-icone"><Lock size={18} /><input name="mot_de_passe" type="password" placeholder="Mot de passe (6 min)" value={form.mot_de_passe} onChange={changer} required /></div>
+        <div className="champ-icone"><Lock size={18} /><input name="mot_de_passe_confirmation" type="password" placeholder="Confirmer le mot de passe" value={form.mot_de_passe_confirmation} onChange={changer} required /></div>
+        <button type="submit">Créer mon compte</button>
+        <p>Déjà inscrit ? <Link to="/connexion">Se connecter</Link></p>
+      </form>
+    </div>
   );
 }

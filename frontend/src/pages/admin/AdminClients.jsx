@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Search, Pencil, UserX, UserCheck } from 'lucide-react';
 import api from '../../services/api';
 
 export default function AdminClients() {
   const [clients, setClients] = useState([]);
-  const [edition, setEdition] = useState(null); // client en cours de modification
+  const [edition, setEdition] = useState(null);
   const [erreur, setErreur] = useState('');
+  const [mot, setMot] = useState('');
 
   const charger = () => api.get('/admin/clients').then((r) => setClients(r.data));
 
@@ -28,19 +30,25 @@ export default function AdminClients() {
     }
   };
 
-  // Active ou désactive le compte
   const basculer = async (id) => {
     await api.patch(`/admin/clients/${id}/actif`);
     charger();
   };
 
+  // Filtre local par nom ou email
+  const visibles = clients.filter((c) =>
+    `${c.prenom} ${c.nom} ${c.email}`.toLowerCase().includes(mot.toLowerCase())
+  );
+
   return (
     <div className="admin">
-      <h1>Gestion des clients</h1>
+      <div className="page-titre">
+        <div><h1>Gestion des utilisateurs</h1><p>{clients.length} client{clients.length > 1 ? 's' : ''} inscrit{clients.length > 1 ? 's' : ''}</p></div>
+      </div>
 
       {edition && (
-        <form className="bloc form-client" onSubmit={enregistrer}>
-          <h2>Modifier le client</h2>
+        <form className="bloc form-client panneau-edition" onSubmit={enregistrer} style={{ marginBottom: 20 }}>
+          <h2>Modifier {edition.prenom} {edition.nom}</h2>
           {erreur && <p className="erreur">{erreur}</p>}
           <div className="ligne">
             <input name="prenom" placeholder="Prénom" value={edition.prenom} onChange={changer} required />
@@ -57,28 +65,35 @@ export default function AdminClients() {
         </form>
       )}
 
+      <div className="recherche-liste">
+        <Search size={18} />
+        <input placeholder="Rechercher un client..." value={mot} onChange={(e) => setMot(e.target.value)} />
+      </div>
+
       <table className="tableau">
         <thead>
-          <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Visites</th><th>Offres</th><th>Compte</th><th>Actions</th></tr>
+          <tr><th>Client</th><th>Téléphone</th><th>Visites</th><th>Offres</th><th>Statut</th><th>Actions</th></tr>
         </thead>
         <tbody>
-          {clients.length === 0 && <tr><td colSpan="7">Aucun client.</td></tr>}
-          {clients.map((c) => (
+          {visibles.length === 0 && <tr><td colSpan="6">Aucun client.</td></tr>}
+          {visibles.map((c) => (
             <tr key={c.id}>
-              <td>{c.prenom} {c.nom}</td>
-              <td>{c.email}</td>
+              <td>
+                <div className="cellule-user">
+                  <span className="avatar-petit">{c.prenom[0]}{c.nom[0]}</span>
+                  <div><strong>{c.prenom} {c.nom}</strong><small>{c.email}</small></div>
+                </div>
+              </td>
               <td>{c.telephone}</td>
               <td>{c.visites_count}</td>
               <td>{c.offres_count}</td>
               <td>
-                <span className={`statut-badge ${c.actif ? 'confirmee' : 'refusee'}`}>
-                  {c.actif ? 'actif' : 'désactivé'}
-                </span>
+                <span className={`statut-badge ${c.actif ? 'confirmee' : 'refusee'}`}>{c.actif ? 'actif' : 'désactivé'}</span>
               </td>
               <td className="actions">
-                <button className="btn btn-clair" onClick={() => setEdition(c)}>Modifier</button>
-                <button className={`btn ${c.actif ? 'btn-danger' : ''}`} onClick={() => basculer(c.id)}>
-                  {c.actif ? 'Désactiver' : 'Réactiver'}
+                <button className="icone-btn" title="Modifier" onClick={() => setEdition(c)}><Pencil size={16} /></button>
+                <button className={`icone-btn ${c.actif ? 'rouge' : ''}`} title={c.actif ? 'Désactiver' : 'Réactiver'} onClick={() => basculer(c.id)}>
+                  {c.actif ? <UserX size={16} /> : <UserCheck size={16} />}
                 </button>
               </td>
             </tr>

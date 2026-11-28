@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { BedDouble, Bath, Ruler, MapPin, CalendarDays, Wallet } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/useAuth';
 import Galerie from '../components/Galerie';
@@ -85,15 +86,22 @@ export default function DetailAnnonce() {
         </div>
 
         <div className="detail-infos">
-          <span className={`statut-badge ${annonce.type_transaction === 'location' ? 'acceptee' : ''}`}>
-            {annonce.type_transaction}
+          <span className={`etiquette ${annonce.type_transaction}`}>
+            {annonce.type_transaction === 'vente' ? 'À vendre' : 'À louer'}
           </span>
-          <h1 style={{ marginTop: 10 }}>{annonce.titre}</h1>
-          <p className="lieu">{bien.adresse}, {bien.ville}</p>
+          <h1 style={{ marginTop: 12 }}>{annonce.titre}</h1>
+          <p className="lieu"><MapPin size={15} /> {bien.adresse}, {bien.ville}</p>
           <p className="prix grand">
             {Number(annonce.prix).toLocaleString('fr-FR')} MAD
             {annonce.type_transaction === 'location' && <small> / mois</small>}
           </p>
+
+          <div className="pastilles">
+            <div className="pastille-info"><BedDouble size={20} /><strong>{d.chambres ?? '-'}</strong>Chambres</div>
+            <div className="pastille-info"><Bath size={20} /><strong>{d.salles_de_bain ?? '-'}</strong>Salles de bain</div>
+            <div className="pastille-info"><Ruler size={20} /><strong>{Math.round(bien.superficie)}</strong>m²</div>
+          </div>
+
           <p className="statut">Statut : <strong>{annonce.statut}</strong></p>
         </div>
       </div>
@@ -126,14 +134,14 @@ export default function DetailAnnonce() {
       {user?.role.nom === 'client' && annonce.statut === 'disponible' && (
         <div className="actions-client">
           <form className="bloc" onSubmit={demanderVisite}>
-            <h2>Demander une visite</h2>
+            <h2><CalendarDays size={20} /> Demander une visite</h2>
             <input type="datetime-local" value={dateVisite}
               onChange={(e) => setDateVisite(e.target.value)} required />
             <button className="btn" type="submit">Demander la visite</button>
           </form>
 
           <form className="bloc" onSubmit={envoyerOffre}>
-            <h2>Faire une offre</h2>
+            <h2><Wallet size={20} /> Faire une offre</h2>
             <input type="number" placeholder="Montant (MAD)" value={montant}
               onChange={(e) => setMontant(e.target.value)} required />
             <textarea rows="2" placeholder="Message (facultatif)" value={message}

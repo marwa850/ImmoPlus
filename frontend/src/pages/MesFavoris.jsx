@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import api from '../services/api';
-
-const icones = { appartement: '🏢', villa: '🏡', maison: '🏠' };
+import CarteAnnonce from '../components/CarteAnnonce';
 
 export default function MesFavoris() {
   const [annonces, setAnnonces] = useState([]);
@@ -12,31 +12,29 @@ export default function MesFavoris() {
   }, []);
 
   // Retire un favori puis met la liste à jour
-  const retirer = async (e, id) => {
-    e.preventDefault();
+  const retirer = async (id) => {
     await api.post(`/favoris/${id}`);
     setAnnonces(annonces.filter((a) => a.id !== id));
   };
 
   return (
     <div className="admin">
-      <h1>Mes favoris</h1>
-      {annonces.length === 0 && <p className="vide">Aucun favori pour le moment.</p>}
+      <div className="page-titre">
+        <div><h1>Mes favoris</h1><p>{annonces.length} bien{annonces.length > 1 ? 's' : ''} sauvegardé{annonces.length > 1 ? 's' : ''}</p></div>
+      </div>
+
+      {annonces.length === 0 && (
+        <div className="bloc" style={{ textAlign: 'center' }}>
+          <Heart size={40} color="#94a3b8" />
+          <p className="vide">Aucun favori pour le moment.</p>
+          <Link to="/annonces" className="btn">Découvrir les annonces</Link>
+        </div>
+      )}
 
       <div className="grille">
         {annonces.map((a) => (
-          <Link to={`/annonces/${a.id}`} className="carte" key={a.id}>
-            <div className="image">
-              {icones[a.bien.type_bien]}
-              <span className={`badge ${a.type_transaction}`}>{a.type_transaction}</span>
-              <button className="coeur actif" onClick={(e) => retirer(e, a.id)}>❤️</button>
-            </div>
-            <div className="contenu">
-              <h3>{a.titre}</h3>
-              <p className="lieu">📍 {a.bien.ville}</p>
-              <p className="prix">{Number(a.prix).toLocaleString('fr-FR')} MAD</p>
-            </div>
-          </Link>
+          // Tous les favoris sont déjà « aimés » : un clic sur le cœur le retire
+          <CarteAnnonce key={a.id} annonce={a} favoris={annonces.map((x) => x.id)} onBasculer={retirer} />
         ))}
       </div>
     </div>
