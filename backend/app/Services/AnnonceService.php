@@ -6,6 +6,7 @@ use App\Models\Annonce;
 use App\Models\Bien;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AnnonceService
 {
@@ -76,7 +77,7 @@ class AnnonceService
         return Annonce::with($this->relations)->findOrFail($id);
     }
 
-    // Création d'une annonce : bien + détails + image + annonce (F5)
+    // Création : bien + détails + images + annonce (F5)
     public function creer(array $data, Request $request): Annonce
     {
         // Transaction : si une étape échoue, rien n'est enregistré
@@ -92,10 +93,8 @@ class AnnonceService
             // Détails dans la table du type : appartement(), villa() ou maison()
             $bien->{$data['type_bien']}()->create($this->details($request, $data['type_bien']));
 
-            if ($request->hasFile('image')) {
-                $chemin = $request->file('image')->store('biens', 'public');
-                $bien->images()->create(['chemin_image' => $chemin, 'principale' => true]);
-            }
+            // Plusieurs images : la première devient l'image principale
+            $this->enregistrerImages($bien, $request->file('images', []), true);
 
             return Annonce::create([
                 'bien_id'          => $bien->id,
@@ -138,8 +137,13 @@ class AnnonceService
     // Suppression (F7) : visites, offres, favoris, détails et images partent en cascade
     public function supprimer($id): void
     {
-        $annonce = Annonce::findOrFail($id);
+        $annonce = Annonce::with('bien.images')->findOrFail($id);
         $bien = $annonce->bien;
+
+        // On efface aussi les fichiers du disque
+        foreach ($bien->images as $image) {
+            Storage::disk('public')->delete($image->chemin_image);
+        }
 
         DB::transaction(function () use ($annonce, $bien) {
             $annonce->delete();
@@ -156,6 +160,62 @@ class AnnonceService
         return $annonce;
     }
 
+    // ---------- Images ----------
+
+    // Ajoute des images à une annonce existante
+    public function ajouterImages($id, Request $request): Annonce
+    {
+        $annonce = Annonce::with('bien.images')->findOrFail($id);
+        $aDejaPrincipale = $annonce->bien->images->contains('principale', true);
+
+        $this->enregistrerImages($annonce->bien, $request->file('images', []), !$aDejaPrincipale);
+
+        return $annonce->fresh($this->relations);
+    }
+
+    // Supprime une image (fichier + ligne en base)
+    public function supprimerImage($annonceId, $imageId): Annonce
+    {
+        $annonce = Annonce::with('bien')->findOrFail($annonceId);
+        $image = $annonce->bien->images()->findOrFail($imageId);
+
+        Storage::disk('public')->delete($image->chemin_image);
+        $etaitPrincipale = $image->principale;
+        $image->delete();
+
+        // Si c'était la principale, la première restante prend le relais
+        if ($etaitPrincipale) {
+            $suivante = $annonce->bien->images()->first();
+            if ($suivante) {
+                $suivante->update(['principale' => true]);
+            }
+        }
+
+        return $annonce->fresh($this->relations);
+    }
+
+    // Choisit l'image principale
+    public function definirPrincipale($annonceId, $imageId): Annonce
+    {
+        $annonce = Annonce::with('bien')->findOrFail($annonceId);
+        $annonce->bien->images()->update(['principale' => false]);
+        $annonce->bien->images()->findOrFail($imageId)->update(['principale' => true]);
+
+        return $annonce->fresh($this->relations);
+    }
+
+    // Enregistre une liste de fichiers pour un bien
+    private function enregistrerImages(Bien $bien, array $fichiers, bool $premierePrincipale = false): void
+    {
+        foreach ($fichiers as $i => $fichier) {
+            $chemin = $fichier->store('biens', 'public');
+            $bien->images()->create([
+                'chemin_image' => $chemin,
+                'principale'   => $premierePrincipale && $i === 0,
+            ]);
+        }
+    }
+
     // Champs spécifiques à chaque type de bien
     private function details(Request $request, string $type): array
     {
@@ -166,7 +226,7 @@ class AnnonceService
 
         if ($type === 'appartement') {
             return $commun + [
-                'etage'     => $request->input('etage'),
+                'etage'     => $request->input('etage') === '' ? null : $request->input('etage'),
                 'ascenseur' => $request->boolean('ascenseur'),
                 'balcon'    => $request->boolean('balcon'),
             ];

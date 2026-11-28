@@ -31,7 +31,8 @@ class AdminAnnonceController extends Controller
             'ville'            => 'required|string|max:80',
             'superficie'       => 'required|numeric|min:1',
             'description'      => 'nullable|string',
-            'image'            => 'nullable|image|max:2048',
+            'images'           => 'nullable|array|max:15',
+            'images.*'         => 'image|max:4096',
         ]);
 
         return response()->json($this->annonces->creer($data, $request), 201);
@@ -66,5 +67,27 @@ class AdminAnnonceController extends Controller
         ]);
 
         return response()->json($this->annonces->changerStatut($id, $data['statut']));
+    }
+
+    // ---------- Images ----------
+
+    public function ajouterImages(Request $request, $id)
+    {
+        $request->validate([
+            'images'   => 'required|array|max:15',
+            'images.*' => 'image|max:4096',
+        ]);
+
+        return response()->json($this->annonces->ajouterImages($id, $request));
+    }
+
+    public function supprimerImage($id, $imageId)
+    {
+        return response()->json($this->annonces->supprimerImage($id, $imageId));
+    }
+
+    public function definirPrincipale($id, $imageId)
+    {
+        return response()->json($this->annonces->definirPrincipale($id, $imageId));
     }
 }

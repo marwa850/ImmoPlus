@@ -42,8 +42,9 @@ class Bien extends Model
         return $this->hasMany(Annonce::class, 'bien_id');
     }
 
-    public function images()
+     public function images()
     {
-        return $this->hasMany(ImageBien::class, 'bien_id');
+        // L'image principale d'abord, puis par ordre d'ajout
+        return $this->hasMany(ImageBien::class, 'bien_id')->orderByDesc('principale')->orderBy('id');
     }
 }

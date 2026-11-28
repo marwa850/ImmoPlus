@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/useAuth';
-
-const icones = { appartement: '🏢', villa: '🏡', maison: '🏠' };
+import Galerie from '../components/Galerie';
 
 // Transforme une erreur Laravel en texte lisible
 const messageErreur = (err) =>
@@ -12,7 +11,7 @@ const messageErreur = (err) =>
   'Une erreur est survenue';
 
 export default function DetailAnnonce() {
-  const { id } = useParams(); // le numéro dans l'adresse /annonces/:id
+  const { id } = useParams();
   const { user } = useAuth();
 
   const [annonce, setAnnonce] = useState(null);
@@ -61,18 +60,18 @@ export default function DetailAnnonce() {
   const bien = annonce.bien;
   const d = bien.appartement || bien.villa || bien.maison || {};
 
-  // Liste des caractéristiques à afficher (seulement celles qui existent)
+  // Caractéristiques à afficher (seulement celles qui existent)
   const caracteristiques = [
-    ['📐 Superficie', `${Math.round(bien.superficie)} m²`],
-    ['🛏️ Chambres', d.chambres],
-    ['🚿 Salles de bain', d.salles_de_bain],
-    ['🏢 Étage', d.etage],
-    ["🏗️ Nombre d'étages", d.nombre_etages],
-    ['🛗 Ascenseur', d.ascenseur ? 'Oui' : null],
-    ['🌇 Balcon', d.balcon ? 'Oui' : null],
-    ['🏊 Piscine', d.piscine ? 'Oui' : null],
-    ['🌳 Jardin', d.jardin ? 'Oui' : null],
-    ['🚗 Garage', d.garage ? 'Oui' : null],
+    ['Superficie', `${Math.round(bien.superficie)} m²`],
+    ['Chambres', d.chambres],
+    ['Salles de bain', d.salles_de_bain],
+    ['Étage', d.etage],
+    ["Nombre d'étages", d.nombre_etages],
+    ['Ascenseur', d.ascenseur ? 'Oui' : null],
+    ['Balcon', d.balcon ? 'Oui' : null],
+    ['Piscine', d.piscine ? 'Oui' : null],
+    ['Jardin', d.jardin ? 'Oui' : null],
+    ['Garage', d.garage ? 'Oui' : null],
   ].filter(([, valeur]) => valeur !== undefined && valeur !== null);
 
   return (
@@ -80,14 +79,17 @@ export default function DetailAnnonce() {
       <Link to="/annonces" className="retour">← Retour aux annonces</Link>
 
       <div className="detail-haut">
-        <div className="detail-image">
-          {icones[bien.type_bien]}
-          <span className={`badge ${annonce.type_transaction}`}>{annonce.type_transaction}</span>
+        {/* Galerie : toutes les photos du bien */}
+        <div>
+          <Galerie images={bien.images} typeBien={bien.type_bien} />
         </div>
 
         <div className="detail-infos">
-          <h1>{annonce.titre}</h1>
-          <p className="lieu">📍 {bien.adresse}, {bien.ville}</p>
+          <span className={`statut-badge ${annonce.type_transaction === 'location' ? 'acceptee' : ''}`}>
+            {annonce.type_transaction}
+          </span>
+          <h1 style={{ marginTop: 10 }}>{annonce.titre}</h1>
+          <p className="lieu">{bien.adresse}, {bien.ville}</p>
           <p className="prix grand">
             {Number(annonce.prix).toLocaleString('fr-FR')} MAD
             {annonce.type_transaction === 'location' && <small> / mois</small>}
@@ -124,14 +126,14 @@ export default function DetailAnnonce() {
       {user?.role.nom === 'client' && annonce.statut === 'disponible' && (
         <div className="actions-client">
           <form className="bloc" onSubmit={demanderVisite}>
-            <h2>📅 Demander une visite</h2>
+            <h2>Demander une visite</h2>
             <input type="datetime-local" value={dateVisite}
               onChange={(e) => setDateVisite(e.target.value)} required />
             <button className="btn" type="submit">Demander la visite</button>
           </form>
 
           <form className="bloc" onSubmit={envoyerOffre}>
-            <h2>💰 Faire une offre</h2>
+            <h2>Faire une offre</h2>
             <input type="number" placeholder="Montant (MAD)" value={montant}
               onChange={(e) => setMontant(e.target.value)} required />
             <textarea rows="2" placeholder="Message (facultatif)" value={message}

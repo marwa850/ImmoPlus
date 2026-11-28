@@ -20,4 +20,6 @@ RUN a2enmod rewrite \
     /etc/apache2/sites-available/000-default.conf \
     && printf '<Directory /var/www/html/public>\nAllowOverride All\nRequire all granted\n</Directory>\n' >> /etc/apache2/apache2.conf
 
+RUN printf 'upload_max_filesize=8M\npost_max_size=40M\nmax_file_uploads=20\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 WORKDIR /var/www/html
